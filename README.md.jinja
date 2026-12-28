@@ -15,13 +15,12 @@ when the implementation computes the expected square. The smoke test runs
 the same executable.
 
 Change Git revisions in [MODULE.bzl](MODULE.bzl) and the resolver pin in
-[.buckconfig.d/buckmod](.buckconfig.d/buckmod). After changing dependencies
-or [command registrations](buck/commands.bzl), regenerate both configuration
-fragments and commit them alongside the manifest.
+[.buckconfig.d/buckmod](.buckconfig.d/buckmod). After changing dependencies,
+regenerate the lock and commit it alongside the manifest. The root
+[command groups](.buckconfig) follow the selected providers.
 
 ```sh
 ./buck2 mod resolve
-./buck/sync-commands
 ./buck2 mod check
 ```
 

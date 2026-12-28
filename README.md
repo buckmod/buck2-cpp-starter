@@ -44,28 +44,38 @@ module name stay independent of the project name.
 Copier accepts a Git URL in place of `"$PWD"` and `--vcs-ref` to select a
 specific tag or commit. Review the selected revision before granting
 `--trust`. The [Copier configuration](copier.yml) runs the project launcher
-to resolve dependencies, synchronize commands and verify the result.
+to resolve dependencies and verify the result.
 For a manual review, use `--skip-tasks` in place of `--trust` and run
-the three commands below after inspecting the generated files.
+the two commands below after inspecting the generated files.
 
 ```sh
 ./buck2 mod resolve
-./buck/sync-commands
 ./buck2 mod check
 ```
 
 Commit the new project, including `.copier-answers.yml`, the launcher and
-all three files in `.buckconfig.d/`. Subsequent checkouts can build directly.
+both files in `.buckconfig.d/`. Subsequent checkouts can build directly.
 
 ## Update a generated project
 
 Start from a clean Git worktree. For updates between version tags, run
 `uvx copier update --trust` in the generated project. Copier renders the
 old and new versions and merges local edits. The template regenerates the
-lock and command registrations after the merge. If there are conflicts,
-resolve them and rerun the three commands above. Review the diff and
+lock after the merge. If there are conflicts,
+resolve them and rerun the two commands above. Review the diff and
 run the tests before committing.
+
+When upgrading from v0.1.0, Copier removes the generated
+`.buckconfig.d/buckmod-commands` table if it still matches the original.
+If you customized the table, move your entries to the root `[commands]`
+section and remove the old file. Run `./buck2 mod resolve`, `./buck2 mod check`
+and `./buck2 cpp --help` to verify the upgrade.
 
 To update dependencies independently, edit [MODULE.bzl](MODULE.bzl).
 The resolver pin lives in [.buckconfig.d/buckmod](.buckconfig.d/buckmod).
-Regenerate the two derived files using the same commands.
+Regenerate the lock using the same commands.
+
+The [root configuration](.buckconfig) delegates the `mod` and `cpp` groups
+to Buckmod and cpp_devtools. Run `./buck2 cpp --help` to see available tools.
+Removing cpp_devtools and resolving the lock leaves `cpp explain` available
+through the toolchain.
