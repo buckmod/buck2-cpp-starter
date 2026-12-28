@@ -5,7 +5,7 @@ strict_cell_mappings = true
 
 [buckmod]
 format = 3
-inputs = 4f0bf358fe2025623c7c754e015fdac10aad0e9a2194d995b5c95b7a0457cf4f
+inputs = badb2aea01b2ae8f2fdd7e661660d902315560a4782bab46eb08a65d0bb0481e
 toolchains = cxx
 modules = cpp_devtools,rules_cpp_toolchain,rules_cppm
 
