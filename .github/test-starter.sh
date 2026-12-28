@@ -17,7 +17,7 @@ trap cleanup EXIT
 export GIT_AUTHOR_NAME=Starter GIT_AUTHOR_EMAIL=starter@example.invalid
 export GIT_COMMITTER_NAME=$GIT_AUTHOR_NAME GIT_COMMITTER_EMAIL=$GIT_AUTHOR_EMAIL
 git init -q "$work/template"
-git archive HEAD | tar x -C "$work/template"
+git -c safe.directory="$PWD" archive HEAD | tar x -C "$work/template"
 cd "$work/template"
 git add .
 git commit -qm 'Initial template'
