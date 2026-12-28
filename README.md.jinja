@@ -1,0 +1,29 @@
+# {{ project_name }}
+
+Use the checked-in DotSlash launcher with Git, Python 3, and a local C++
+toolchain. Clang needs clang-scan-deps, libc++, and LLD. GCC is available
+on Linux with `-c rules_cppm.compiler=gcc`.
+
+```sh
+./buck2 run //app:app
+./buck2 test //...
+./buck2 cpp --help
+```
+
+The application imports [math](math/math.cppm) and exits successfully
+when the implementation computes the expected square. The smoke test runs
+the same executable.
+
+Change Git revisions in [MODULE.bzl](MODULE.bzl) and the resolver pin in
+[.buckconfig.d/buckmod](.buckconfig.d/buckmod). After changing dependencies
+or [command registrations](buck/commands.bzl), regenerate both configuration
+fragments and commit them alongside the manifest.
+
+```sh
+./buck2 mod resolve
+./buck/sync-commands
+./buck2 mod check
+```
+
+For template updates, commit your changes first. Review the template
+revision before running `uvx copier update --trust` and inspect the diff.

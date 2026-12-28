@@ -1,0 +1,35 @@
+_min_copier_version: "9.19.0"
+_exclude:
+  - .git
+  - .github
+  - copier.yml
+  - buck-out
+  - .buck2-commands
+  - .buckmod
+  - .buckconfig.local
+  - compile_commands.json
+  - .buckconfig.d/modules.lock
+  - .buckconfig.d/buckmod-commands
+
+project_name:
+  type: str
+  help: Buckmod project name
+  default: "{{ _copier_conf.dst_path.name }}"
+  validator: >-
+    {% if not (project_name | regex_search('^[A-Za-z0-9_][A-Za-z0-9_.-]*\\Z')) %}
+    Start with a letter, digit or underscore. Use only ASCII letters, digits, underscores, dots and hyphens.
+    {% endif %}
+
+# Derive both files from the final manifest. During updates Copier also
+# renders old and new trees in temporary directories before merging.
+_tasks:
+  - command: &resolve ["./buck2", "mod", "resolve"]
+    when: &copy "{{ _copier_operation == 'copy' }}"
+  - command: &commands ["./buck/sync-commands"]
+    when: *copy
+  - command: &check ["./buck2", "mod", "check"]
+    when: *copy
+_migrations:
+  - *resolve
+  - *commands
+  - *check

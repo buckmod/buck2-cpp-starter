@@ -1,0 +1,2 @@
+{% set manifest %}{% include "MODULE.bzl" %}{% endset -%}
+{{ manifest | replace('"buck2-cpp-starter"', project_name | tojson, 1) }}
