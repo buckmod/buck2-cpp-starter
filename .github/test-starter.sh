@@ -7,11 +7,26 @@ import configparser
 
 lock = configparser.ConfigParser(interpolation=None)
 lock.read(".buckconfig.d/modules.lock")
-for name in ("rules_cppm", "cpp_devtools", "rules_cpp_toolchain"):
+for name in ("cpp_devtools", "rules_cpp_toolchain"):
     assert lock["buckmod_packages"]["_bmr_buckmod__" + name] == "buckmod/" + name
     assert name not in lock["cells"]
 CHECK
 ./buck2 test //app:smoke
+
+# Both archive styles consume the same PIC compilation. Check the members
+# themselves so an unstripped object cannot slip through the link inputs.
+debug_archive=$(./buck2 build -m debug '//math:math[static]' --show-full-simple-output)
+readelf -SW "$debug_archive" | grep -F '.debug_info' >/dev/null
+for style in static static-pic; do
+    archive=$(./buck2 build -m debug "//math:math[$style][stripped]" --show-full-simple-output)
+    test "$(ar t "$archive" | wc -l)" -eq 2
+    sections=$(readelf -SW "$archive")
+    if [[ "$sections" == *".debug_info"* ]]; then
+        echo "Module debug sections remain in $archive" >&2
+        exit 1
+    fi
+done
+./buck2 build -m release '//math:math[static][stripped]' //app:app
 
 work=$(mktemp -d)
 cleanup() {
@@ -47,11 +62,12 @@ test ! -e .github
 test ! -e copier.yml
 grep -Fq '"sample",' MODULE.bzl
 test -s .copier-answers.yml
-cmp buck/clangup.bzl "$work/template/buck/clangup.bzl"
+cmp buck/sdk.bzl "$work/template/buck/sdk.bzl"
+./buck2 targets //math:math --json --output-attribute buck.type | grep -F "prelude//cxx/rules.bzl:cxx_module"
 test -s .buckconfig.d/modules.lock
 ./buck2 bxl compdb -- --help
 ./buck2 mod check
-./buck2 test //app:smoke -c rules_cppm.compiler=gcc
+./buck2 test //app:smoke -c cxx.compiler=gcc
 git init -q
 git add .
 git commit -qm 'Generated project'

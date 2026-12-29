@@ -1,3 +1,4 @@
-load("@toolchains//:config.bzl", "cpp_config")
+load("//buck:config.bzl", "cpp_config")
+load("//buck:sdk.bzl", "SDK")
 
-cpp_config(defaults = ["debug"])
+cpp_config(defaults = ["debug"], targets = SDK.get("targets", {}))

@@ -11,6 +11,7 @@ prelude = bundled
 
 [cell_mappings]
 buckmod = root
+toolchains = root,prelude
 prelude = toolchains,config=prelude,ovr_config=prelude,fbcode=none,fbcode_macros=none,fbsource=none,buck=none
 
 [build]
@@ -19,14 +20,13 @@ execution_platforms = prelude//platforms:default
 [project]
 ignore = .git
 
-[rules_cppm]
+[cxx]
 compiler = clang
 
 [parser]
-target_platform_detector_spec = target://...->//buck/config:default \
-  target:prelude//...->//buck/config:default \
-  target:rules_cppm//...->//buck/config:default \
-  target:toolchains//...->//buck/config:default
+target_platform_detector_spec = target://...->toolchains//config:default \
+  target:prelude//...->toolchains//config:default \
+  target:toolchains//...->toolchains//config:default
 
 [bxl_aliases]
 fmt = cpp_devtools//check.bxl:fmt

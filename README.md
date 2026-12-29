@@ -4,7 +4,7 @@ This repository builds a C++ application that imports the `math` module.
 Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. The checked-in
 DotSlash launcher selects Buck2 and its bundled resolver. The project
-pins the module rules, toolchain and developer tools to Git commits in
+pins toolchain rules and developer tools to Git commits in
 [MODULE.bzl](MODULE.bzl).
 
 ## Run the example
@@ -22,7 +22,7 @@ the Git cells as needed. The checked-in lock is ready to build.
 
 The application exits successfully when `square(-7)` returns 49. The
 `//app:smoke` test runs that binary. To use GCC on Linux, append
-`-c rules_cppm.compiler=gcc` to the run and test commands.
+`-c cxx.compiler=gcc` to the run and test commands.
 
 ## Create a project
 
@@ -43,8 +43,8 @@ may contain ASCII letters, digits, underscores, dots and hyphens. Start it
 with a letter, digit or underscore. The application label and the C++
 module name stay independent of the project name.
 
-Copier selects the latest stable tag. Pass `--vcs-ref v0.5.1` before the
-URL to reproduce that release. For a local template use its checkout path
+Copier selects the latest stable tag. Pass `--vcs-ref` with a reviewed
+revision to select another release. For a local template use its checkout path
 and `--vcs-ref HEAD`. The [Copier configuration](copier.yml) runs the project launcher
 to resolve dependencies and verify the result.
 For a manual review, use `--skip-tasks` in place of `--trust` and run
@@ -68,6 +68,11 @@ lock after the merge. If there are conflicts,
 resolve them and rerun the two commands above. Review the diff and
 run the tests before committing.
 
+The root manifest uses a dedicated Starlark environment. Put shared values
+above the final `module(...)` call. Source constructors are predeclared.
+`./buck2 mod graph` and `./buck2 mod explain cxx_rules` inspect the installed
+lock offline. Use `./buck2 mod check` to compare it with the declaration.
+
 To update Git dependencies independently, change the commit IDs in
 [MODULE.bzl](MODULE.bzl). The launcher selects Buck2, Prelude and the
 bundled resolver. Run `./buck2 mod resolve` and `./buck2 mod check` after
@@ -81,31 +86,36 @@ cpp_devtools, remove its aliases too. The toolchain supplies `explain`.
 
 ## Share the library
 
-Keep `platform = ["prelude", "toolchains"]` in [MODULE.bzl](MODULE.bzl).
-The library needs those cells when another project loads `PACKAGE`.
-A [Git consumer](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#share-a-library-through-git)
-reads the public dependencies from the committed lock and chooses its own
-toolchain, development tools and overrides. To verify the public target,
+The consumer chooses the compiler and developer tools. Its Buck2 launcher
+supplies the Prelude module rules. A [Git or Registry consumer](https://github.com/buckmod/buckmod/blob/main/docs/toolchains.md)
+uses the public graph in the lock. The library's `dev_deps` stay in its own
+workspace. Keep top-level loads in `PACKAGE` limited to local data and Prelude.
+Buck2 resolves those loads before it evaluates the root check.
+
+To verify the public target,
 build an importer that depends on `calc//math:math`, substituting the
 consumer's alias for `calc`.
 
-## Keep shared rules aligned
+## Configure the compiler
 
-In `MODULE.bzl`, each key names a local alias. The `package` argument
-identifies a Git dependency across workspaces. Keep `buckmod/rules_cppm`
-and its revision consistent so libraries and their consumer share one
-set of providers. The root selects the toolchain and development tools.
+The launcher supplies `cxx_module` and `cxx_module_binary` through Prelude.
+Call the rules directly in BUCK files and use `native.cxx_module` or
+`native.cxx_module_binary` inside Starlark macros. An imported library
+uses the same rules and configured toolchains as the root.
 
-The starter includes [the SDK adapter](buck/clangup.bzl) because the
-manifest loads before the toolchain cell exists. For a pinned
-[Clangup SDK](https://github.com/buckmod/buckmod/blob/main/docs/toolchains.md#use-direct-sources),
-load `clangup` and `sdk` from `//buck:clangup.bzl`. When updating the
-toolchain, set `REV` to its commit in a sibling checkout and review the
-updated adapter.
+The root imports `cxx_rules` and `cpp_devtools` as development dependencies.
+[PACKAGE](PACKAGE) registers the defaults and [modifier aliases](buck/config.bzl)
+only at the workspace root. Use `-m release` to change the preset and
+`-c cxx.compiler=gcc` to select GCC. Put machine-specific `[cxx]` settings
+such as `llvm_prefix` or `gcc_prefix` in `.buckconfig.local`.
 
-```sh
-git -C ../rules_cpp_toolchain show "$REV:clangup.bzl" > buck/clangup.bzl.tmp &&
-  mv buck/clangup.bzl.tmp buck/clangup.bzl
-./buck2 mod resolve
-./buck2 mod check
-```
+[The project bindings](buck/rules.bzl) pass explicit inputs to the toolchain
+constructors. The [toolchains cell](buck/toolchains/.buckconfig) uses
+`TOOLCHAINS` as its build file name. It [registers tools](buck/toolchains/TOOLCHAINS)
+and [declares constraints](buck/toolchains/config/TOOLCHAINS) separately.
+A recursive `BUCK` query on the imported library skips those registrations.
+
+Keep `SDK = {}` in [buck/sdk.bzl](buck/sdk.bzl) for an installed compiler.
+For [pinned SDKs](https://github.com/buckmod/rules_cpp_toolchain#pin-a-linux-sdk),
+commit the selection and `buck/pins.json` together. A change to an SDK pin
+takes effect at the next build. Changing a Git dependency requires `mod resolve`.

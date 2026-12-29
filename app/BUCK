@@ -1,5 +1,3 @@
-load("@rules_cppm//:defs.bzl", "cxx_module_binary")
-
 cxx_module_binary(
     name = "app",
     srcs = ["main.cc"],

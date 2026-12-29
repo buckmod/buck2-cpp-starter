@@ -1,0 +1,3 @@
+load("@root//buck:rules.bzl", "cpp_constraints")
+
+cpp_constraints()

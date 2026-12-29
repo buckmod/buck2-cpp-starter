@@ -1,26 +1,15 @@
-load("@buckmod//:defs.bzl", "git", "module", "toolchain")
-
-manifest = module(
+module(
     "buck2-cpp-starter",
-    platform = ["prelude", "toolchains"],
-    deps = {
-        "rules_cppm": git(
-            "https://github.com/buckmod/rules_cppm.git",
-            commit = "99a9030ab06b0ecfdd9a5570ea40f8f23b3efee3",
-            package = "buckmod/rules_cppm",
-        ),
-    },
     dev_deps = {
         "cpp_devtools": git(
             "https://github.com/buckmod/cpp_devtools.git",
-            commit = "5c6595aaa5cf3c745846f5bc95b869222341665c",
+            commit = "1e8e41c18ceab94b03306bd55449a03b379b4a43",
             package = "buckmod/cpp_devtools",
         ),
-    },
-    toolchains = [
-        toolchain("buckmod/rules_cpp_toolchain", git(
+        "cxx_rules": git(
             "https://github.com/buckmod/rules_cpp_toolchain.git",
-            commit = "f5b92f3ed9c3f73540cf42bc67313718a6a6ab34",
-        )),
-    ],
+            commit = "8ca14790731fc9a8f63e174b1548c0c0d221d8d2",
+            package = "buckmod/rules_cpp_toolchain",
+        ),
+    },
 )
