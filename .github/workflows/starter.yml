@@ -28,7 +28,6 @@ jobs:
           tar xf /tmp/dotslash.tar.gz -C /usr/local/bin
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - name: Check the locked workspace and Copier lifecycle
         run: .github/test-starter.sh

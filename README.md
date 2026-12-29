@@ -65,12 +65,6 @@ lock after the merge. If there are conflicts,
 resolve them and rerun the two commands above. Review the diff and
 run the tests before committing.
 
-When upgrading from v0.1.0, Copier removes the generated
-`.buckconfig.d/buckmod-commands` table if it still matches the original.
-If you customized the table, move your entries to the root `[commands]`
-section and remove the old file. Run `./buck2 mod resolve`, `./buck2 mod check`
-and `./buck2 cpp --help` to verify the upgrade.
-
 To update dependencies independently, edit [MODULE.bzl](MODULE.bzl).
 The resolver pin lives in [.buckconfig.d/buckmod](.buckconfig.d/buckmod).
 Regenerate the lock using the same commands.

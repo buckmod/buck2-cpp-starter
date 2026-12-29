@@ -27,20 +27,5 @@ _tasks:
   - command: &check ["./buck2", "mod", "check"]
     when: *copy
 _migrations:
-  # v0.1.0 excluded the generated command table from Copier's merge.
-  - version: v0.2.0
-    command:
-      - python3
-      - -c
-      - |
-        import hashlib
-        from pathlib import Path
-        table = Path(".buckconfig.d/buckmod-commands")
-        if table.exists() or table.is_symlink():
-            original = "e871b507ce2c4239ca4de39c5ec1c8c1d7f45ab883d4f3f58314fe7747876350"
-            if (table.parent.is_symlink() or table.is_symlink() or not table.is_file()
-                    or hashlib.sha256(table.read_bytes()).hexdigest() != original):
-                raise SystemExit(f"Move custom commands from {table} to .buckconfig, remove the old table and rerun ./buck2 mod resolve and ./buck2 mod check.")
-            table.unlink()
   - *resolve
   - *check
