@@ -1,1 +1,1 @@
-# The root package owns .buckconfig.d/modules.lock for Buckmod's file check.
+# Place workspace-wide targets in this package.
