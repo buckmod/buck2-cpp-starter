@@ -79,3 +79,11 @@ The [root configuration](.buckconfig) delegates the `mod` and `cpp` groups
 to Buckmod and cpp_devtools. Run `./buck2 cpp --help` to see available tools.
 Removing cpp_devtools and resolving the lock leaves `cpp explain` available
 through the toolchain.
+
+## Share the library
+
+Commit `.buckconfig.d/modules.lock` after running `./buck2 mod resolve`
+and `./buck2 mod check`. A Git consumer reads the public dependency
+records from this file. Its root chooses the toolchain, development
+commands and overrides. Pin a revision with a current lock for each
+direct source dependency.

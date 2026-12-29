@@ -26,3 +26,11 @@ regenerate the lock and commit it alongside the manifest. The root
 
 For template updates, commit your changes first. Review the template
 revision before running `uvx copier update --trust` and inspect the diff.
+
+## Share the library
+
+Commit `.buckconfig.d/modules.lock` after running `./buck2 mod resolve`
+and `./buck2 mod check`. A Git consumer reads the public dependency
+records from this file. Its root chooses the toolchain, development
+commands and overrides. Pin a revision with a current lock for each
+direct source dependency.
