@@ -1,39 +1,49 @@
 # {{ project_name }}
 
-Use the checked-in DotSlash launcher with Git, Python 3, and a local C++
-toolchain. Clang needs clang-scan-deps, libc++, and LLD. GCC is available
+Install [DotSlash](https://dotslash-cli.com/), Git, Python 3.11+ and a
+local C++ toolchain. The checked-in `./buck2` launcher includes Buckmod. Clang needs clang-scan-deps, libc++, and LLD. GCC is available
 on Linux with `-c rules_cppm.compiler=gcc`.
 
 ```sh
+./buck2 mod check
 ./buck2 run //app:app
 ./buck2 test //...
-./buck2 bxl compdb -- --help
+./buck2 bxl compdb -- --target root//app:app
 ```
 
 The application imports [math](math/math.cppm) and exits successfully
 when the implementation computes the expected square. The smoke test runs
-the same executable.
+the same executable. Use `./buck2 bxl ci -- --target root//app:app --deps true`
+with Clang to fail on syntax, formatting or lint errors.
 
-Change Git revisions in [MODULE.bzl](MODULE.bzl). The launcher includes
-the resolver. After changing dependencies, regenerate the lock and commit
-it alongside the manifest. Keep [BXL aliases](.buckconfig) in sync with
-the tools you select.
+## Update dependencies
+
+A fresh checkout builds directly from `.buckconfig.d/modules.lock`.
+Change Git revisions in [MODULE.bzl](MODULE.bzl). Keep [BXL aliases](.buckconfig)
+in sync with the tools you select. After changing Git pins or the launcher,
+regenerate the lock and commit it alongside the changed inputs.
 
 ```sh
 ./buck2 mod resolve
 ./buck2 mod check
 ```
 
+To use [registry packages](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
+import missing records with `buckmod sync`. The optional Rust client
+handles catalog access. `./buck2 mod graph` displays the selected packages.
+
 For template updates, commit your changes first. Review the template
 revision before running `uvx copier update --trust` and inspect the diff.
 
 ## Share the library
 
-Commit `.buckconfig.d/modules.lock` after running `./buck2 mod resolve`
-and `./buck2 mod check`. A Git consumer reads the public dependency
-records from this file. Its root chooses the toolchain, development
-commands and overrides. Pin a revision with a current lock for each
-direct source dependency.
+Keep `platform = ["prelude", "toolchains"]` in [MODULE.bzl](MODULE.bzl).
+The library needs those cells when another project loads `PACKAGE`.
+A [Git consumer](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#share-a-library-through-git)
+reads the public dependencies from the committed lock and chooses its own
+toolchain, development tools and overrides. To verify the public target,
+build an importer that depends on `calc//math:math`, substituting the
+consumer's alias for `calc`.
 
 ## Keep shared rules aligned
 

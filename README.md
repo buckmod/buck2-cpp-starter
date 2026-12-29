@@ -9,9 +9,10 @@ pins the module rules, toolchain and developer tools to Git commits in
 
 ## Run the example
 
-Install Git, [DotSlash](https://dotslash-cli.com/), Python 3 and a local
+Install Git, [DotSlash](https://dotslash-cli.com/), Python 3.11+ and a local
 C++ toolchain. The default Clang configuration uses clang-scan-deps,
-libc++ and LLD. The first build downloads Buck2 and the Git dependencies.
+libc++ and LLD. DotSlash downloads Buck2 on first use. Buck2 fetches
+the Git cells as needed. The checked-in lock is ready to build.
 
 ```sh
 ./buck2 mod check
@@ -25,13 +26,13 @@ The application exits successfully when `square(-7)` returns 49. The
 
 ## Create a project
 
-Run the following from this checkout with [uv](https://docs.astral.sh/uv/)
-and Copier 9.19 or later.
-Use a new directory outside any other Buck2 workspace.
+Use [uv](https://docs.astral.sh/uv/) and Copier 9.19 or later from the
+parent of a new directory outside any Buck2 workspace. Review the
+template before granting `--trust` to run its setup commands.
 
 ```sh
-uvx copier copy --trust --defaults "$PWD" ../my-app
-cd ../my-app
+uvx copier copy --trust --defaults gh:buckmod/buck2-cpp-starter my-app
+cd my-app
 ./buck2 run //app:app
 ./buck2 test //...
 ```
@@ -42,9 +43,9 @@ may contain ASCII letters, digits, underscores, dots and hyphens. Start it
 with a letter, digit or underscore. The application label and the C++
 module name stay independent of the project name.
 
-Copier accepts a Git URL in place of `"$PWD"` and `--vcs-ref` to select a
-specific tag or commit. Review the selected revision before granting
-`--trust`. The [Copier configuration](copier.yml) runs the project launcher
+Copier selects the latest stable tag. Pass `--vcs-ref v0.5.1` before the
+URL to reproduce that release. For a local template use its checkout path
+and `--vcs-ref HEAD`. The [Copier configuration](copier.yml) runs the project launcher
 to resolve dependencies and verify the result.
 For a manual review, use `--skip-tasks` in place of `--trust` and run
 the two commands below after inspecting the generated files.
@@ -54,8 +55,9 @@ the two commands below after inspecting the generated files.
 ./buck2 mod check
 ```
 
-Commit the new project, including `.copier-answers.yml`, the launcher and
-both files in `.buckconfig.d/`. Subsequent checkouts can build directly.
+Commit the generated project, including `.copier-answers.yml`, `buck2`,
+`.buckconfig`, `MODULE.bzl` and `.buckconfig.d/modules.lock`. Subsequent
+checkouts can build directly. Keep machine settings in `.buckconfig.local`.
 
 ## Update a generated project
 
@@ -66,9 +68,12 @@ lock after the merge. If there are conflicts,
 resolve them and rerun the two commands above. Review the diff and
 run the tests before committing.
 
-To update dependencies independently, edit [MODULE.bzl](MODULE.bzl).
-The launcher selects the bundled resolver. Regenerate the lock after
-changing the launcher or manifest.
+To update Git dependencies independently, change the commit IDs in
+[MODULE.bzl](MODULE.bzl). The launcher selects Buck2, Prelude and the
+bundled resolver. Run `./buck2 mod resolve` and `./buck2 mod check` after
+changing the launcher or Git pins. For published packages, follow the
+[registry guide](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
+The optional Rust client imports missing records with `buckmod sync`.
 
 The [root configuration](.buckconfig) registers BXL aliases. Run
 `./buck2 bxl compdb -- --help` to see its arguments. When dropping
@@ -76,11 +81,13 @@ cpp_devtools, remove its aliases too. The toolchain supplies `explain`.
 
 ## Share the library
 
-Commit `.buckconfig.d/modules.lock` after running `./buck2 mod resolve`
-and `./buck2 mod check`. A Git consumer reads the public dependency
-records from this file. Its root chooses the toolchain, development
-commands and overrides. Pin a revision with a current lock for each
-direct source dependency.
+Keep `platform = ["prelude", "toolchains"]` in [MODULE.bzl](MODULE.bzl).
+The library needs those cells when another project loads `PACKAGE`.
+A [Git consumer](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#share-a-library-through-git)
+reads the public dependencies from the committed lock and chooses its own
+toolchain, development tools and overrides. To verify the public target,
+build an importer that depends on `calc//math:math`, substituting the
+consumer's alias for `calc`.
 
 ## Keep shared rules aligned
 
