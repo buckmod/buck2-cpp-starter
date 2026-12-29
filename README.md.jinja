@@ -34,3 +34,24 @@ and `./buck2 mod check`. A Git consumer reads the public dependency
 records from this file. Its root chooses the toolchain, development
 commands and overrides. Pin a revision with a current lock for each
 direct source dependency.
+
+## Keep shared rules aligned
+
+In `MODULE.bzl`, each key names a local alias. The `package` argument
+identifies a Git dependency across workspaces. Keep `buckmod/rules_cppm`
+and its revision consistent so libraries and their consumer share one
+set of providers. The root selects the toolchain and development tools.
+
+The starter includes [the SDK adapter](buck/clangup.bzl) because the
+manifest loads before the toolchain cell exists. For a pinned
+[Clangup SDK](https://github.com/buckmod/buckmod/blob/main/docs/toolchains.md#use-direct-sources),
+load `clangup` and `sdk` from `//buck:clangup.bzl`. When updating the
+toolchain, set `REV` to its commit in a sibling checkout and review the
+updated adapter.
+
+```sh
+git -C ../rules_cpp_toolchain show "$REV:clangup.bzl" > buck/clangup.bzl.tmp &&
+  mv buck/clangup.bzl.tmp buck/clangup.bzl
+./buck2 mod resolve
+./buck2 mod check
+```

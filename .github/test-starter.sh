@@ -2,6 +2,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./buck2 mod check
+python3 - <<'CHECK'
+import configparser
+
+lock = configparser.ConfigParser(interpolation=None)
+lock.read(".buckconfig.d/modules.lock")
+for name in ("rules_cppm", "cpp_devtools", "rules_cpp_toolchain"):
+    assert lock["buckmod_packages"]["_bmr_buckmod__" + name] == "buckmod/" + name
+    assert name not in lock["cells"]
+CHECK
 ./buck2 test //app:smoke
 
 work=$(mktemp -d)
@@ -38,6 +47,7 @@ test ! -e .github
 test ! -e copier.yml
 grep -Fq '"sample",' MODULE.bzl
 test -s .copier-answers.yml
+cmp buck/clangup.bzl "$work/template/buck/clangup.bzl"
 test -s .buckconfig.d/modules.lock
 ./buck2 bxl compdb -- --help
 ./buck2 mod check

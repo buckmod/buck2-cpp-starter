@@ -6,19 +6,21 @@ manifest = module(
     deps = {
         "rules_cppm": git(
             "https://github.com/buckmod/rules_cppm.git",
-            commit = "a9dcb6ca08fa2ec6b1412d84f5974d95f1c7a105",
+            commit = "99a9030ab06b0ecfdd9a5570ea40f8f23b3efee3",
+            package = "buckmod/rules_cppm",
         ),
     },
     dev_deps = {
         "cpp_devtools": git(
             "https://github.com/buckmod/cpp_devtools.git",
-            commit = "2d264fa3c8d2f5e2adb8a445af1aa6037b8b869b",
+            commit = "5c6595aaa5cf3c745846f5bc95b869222341665c",
+            package = "buckmod/cpp_devtools",
         ),
     },
     toolchains = [
-        toolchain("rules_cpp_toolchain", git(
+        toolchain("buckmod/rules_cpp_toolchain", git(
             "https://github.com/buckmod/rules_cpp_toolchain.git",
-            commit = "dc055b10f10ff69c47b6f836a0005b7b653ed0a2",
+            commit = "f5b92f3ed9c3f73540cf42bc67313718a6a6ab34",
         )),
     ],
 )
