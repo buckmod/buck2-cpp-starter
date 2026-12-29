@@ -6,9 +6,11 @@ toolchains = buck/toolchains
 none = none
 
 [external_cells]
+buckmod = bundled
 prelude = bundled
 
 [cell_mappings]
+buckmod = root
 prelude = toolchains,config=prelude,ovr_config=prelude,fbcode=none,fbcode_macros=none,fbsource=none,buck=none
 
 [build]
@@ -26,12 +28,13 @@ target_platform_detector_spec = target://...->//buck/config:default \
   target:rules_cppm//...->//buck/config:default \
   target:toolchains//...->//buck/config:default
 
-[command_groups]
-mod = buckmod//catalog.bxl:commands
-cpp = cpp_devtools//commands.bxl:commands
-
-[commands]
-cpp.explain = cxx_rules//explain.bxl:explain
-
-[command_outputs]
-mod.resolve = .buckconfig.d/modules.lock
+[bxl_aliases]
+fmt = cpp_devtools//check.bxl:fmt
+lint = cpp_devtools//check.bxl:lint
+check = cpp_devtools//check.bxl:all
+ci = cpp_devtools//check.bxl:ci
+syntax = cpp_devtools//syntax.bxl:check
+compdb = cpp_devtools//ide.bxl:compdb
+prepare = cpp_devtools//ide.bxl:prepare
+impact = cpp_devtools//ide.bxl:impact
+explain = cxx_rules//explain.bxl:explain

@@ -7,17 +7,17 @@ on Linux with `-c rules_cppm.compiler=gcc`.
 ```sh
 ./buck2 run //app:app
 ./buck2 test //...
-./buck2 cpp --help
+./buck2 bxl compdb -- --help
 ```
 
 The application imports [math](math/math.cppm) and exits successfully
 when the implementation computes the expected square. The smoke test runs
 the same executable.
 
-Change Git revisions in [MODULE.bzl](MODULE.bzl) and the resolver pin in
-[.buckconfig.d/buckmod](.buckconfig.d/buckmod). After changing dependencies,
-regenerate the lock and commit it alongside the manifest. The root
-[command groups](.buckconfig) follow the selected providers.
+Change Git revisions in [MODULE.bzl](MODULE.bzl). The launcher includes
+the resolver. After changing dependencies, regenerate the lock and commit
+it alongside the manifest. Keep [BXL aliases](.buckconfig) in sync with
+the tools you select.
 
 ```sh
 ./buck2 mod resolve

@@ -2,4 +2,3 @@
 /.buckconfig.local
 /modules.lock.tmp
 /compile_commands.json
-/.buck2-commands/

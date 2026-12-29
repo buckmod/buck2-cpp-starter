@@ -39,7 +39,7 @@ test ! -e copier.yml
 grep -Fq '"sample",' MODULE.bzl
 test -s .copier-answers.yml
 test -s .buckconfig.d/modules.lock
-./buck2 cpp --help | grep -F compdb
+./buck2 bxl compdb -- --help
 ./buck2 mod check
 ./buck2 test //app:smoke -c rules_cppm.compiler=gcc
 git init -q
@@ -53,7 +53,7 @@ echo 'Updated documentation.' >> "$work/template/README.md.jinja"
 git -C "$work/template" commit -qam 'Extend project documentation'
 git -C "$work/template" tag v0.2.0
 copier update --trust --defaults
-./buck2 cpp --help | grep -F compdb
+./buck2 bxl compdb -- --help
 grep -Fq 'Updated documentation.' README.md
 grep -Fq '"renamed",' MODULE.bzl
 grep -Fq 'square(-8)' app/main.cc

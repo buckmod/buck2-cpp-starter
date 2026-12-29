@@ -3,8 +3,9 @@
 This repository builds a C++ application that imports the `math` module.
 Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. The checked-in
-DotSlash launcher selects Buck2. The resolver, module rules, toolchain
-configuration and developer tools use pinned Git commits.
+DotSlash launcher selects Buck2 and its bundled resolver. The project
+pins the module rules, toolchain and developer tools to Git commits in
+[MODULE.bzl](MODULE.bzl).
 
 ## Run the example
 
@@ -66,13 +67,12 @@ resolve them and rerun the two commands above. Review the diff and
 run the tests before committing.
 
 To update dependencies independently, edit [MODULE.bzl](MODULE.bzl).
-The resolver pin lives in [.buckconfig.d/buckmod](.buckconfig.d/buckmod).
-Regenerate the lock using the same commands.
+The launcher selects the bundled resolver. Regenerate the lock after
+changing the launcher or manifest.
 
-The [root configuration](.buckconfig) delegates the `mod` and `cpp` groups
-to Buckmod and cpp_devtools. Run `./buck2 cpp --help` to see available tools.
-Removing cpp_devtools and resolving the lock leaves `cpp explain` available
-through the toolchain.
+The [root configuration](.buckconfig) registers BXL aliases. Run
+`./buck2 bxl compdb -- --help` to see its arguments. When dropping
+cpp_devtools, remove its aliases too. The toolchain supplies `explain`.
 
 ## Share the library
 
