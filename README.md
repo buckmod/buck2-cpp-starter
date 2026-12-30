@@ -3,8 +3,9 @@
 This repository builds a C++ application that imports the `math` module.
 Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. The checked-in
-DotSlash launcher selects Buck2 and its bundled resolver. The project
-pins toolchain rules and developer tools to Git commits in
+[DotSlash launcher](buck2) pins [Buck2 2026-12-15.1](https://github.com/buckmod/buck2/releases/tag/2026-12-15.1)
+with Prelude, C++ module rules and the resolver. The project pins
+toolchain rules and developer tools to Git commits in
 [MODULE.bzl](MODULE.bzl).
 
 ## Run the example
@@ -74,8 +75,9 @@ above the final `module(...)` call. Source constructors are predeclared.
 lock offline. Use `./buck2 mod check` to compare it with the declaration.
 
 To update Git dependencies independently, change the commit IDs in
-[MODULE.bzl](MODULE.bzl). The launcher selects Buck2, Prelude and the
-bundled resolver. Run `./buck2 mod resolve` and `./buck2 mod check` after
+[MODULE.bzl](MODULE.bzl). To update Buck2, replace the executable `buck2`
+file with the [launcher from the desired release](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release).
+Run `./buck2 mod resolve` and `./buck2 mod check` after
 changing the launcher or Git pins. For published packages, follow the
 [registry guide](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
 The optional Rust client imports missing records with `buckmod sync`.

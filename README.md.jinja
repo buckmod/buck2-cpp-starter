@@ -1,8 +1,10 @@
 # {{ project_name }}
 
 Install [DotSlash](https://dotslash-cli.com/), Git, Python 3.11+ and a
-local C++ toolchain. The checked-in `./buck2` launcher includes Buckmod. Clang needs clang-scan-deps, libc++, and LLD. GCC is available
-on Linux with `-c cxx.compiler=gcc`.
+local C++ toolchain. The checked-in `./buck2` launcher pins a
+[Buck2 release](https://github.com/buckmod/buck2/releases) with Prelude
+and Buckmod. Clang needs clang-scan-deps, libc++, and LLD. On Linux,
+select GCC with `-c cxx.compiler=gcc`.
 
 ```sh
 ./buck2 mod check
@@ -25,8 +27,10 @@ above the final `module(...)` call. Source constructors are predeclared.
 lock offline. Use `./buck2 mod check` to compare it with the declaration.
 
 Change Git revisions in [MODULE.bzl](MODULE.bzl). Keep [BXL aliases](.buckconfig)
-in sync with the tools you select. After changing Git pins or the launcher,
-regenerate the lock and commit it alongside the changed inputs.
+in sync with the tools you select. To [upgrade Buck2](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release),
+replace the launcher with the executable `buck2` asset from the selected
+release. After changing Git pins or the launcher, regenerate the lock
+and commit it alongside the changed inputs.
 
 ```sh
 ./buck2 mod resolve
