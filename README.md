@@ -4,9 +4,9 @@ This repository builds a C++ application that imports the `math` module.
 Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. The checked-in
 [DotSlash launcher](buck2) pins [Buck2 2026-12-15.1](https://github.com/buckmod/buck2/releases/tag/2026-12-15.1)
-with Prelude, C++ module rules and the resolver. The project pins
-toolchain rules and developer tools to Git commits in
-[MODULE.bzl](MODULE.bzl).
+with Prelude, C++ module rules and the resolver. Copier defaults to
+published Registry packages. The repository checkout doubles as the
+Git example and pins both development packages in [MODULE.bzl](MODULE.bzl).
 
 ## Run the example
 
@@ -44,17 +44,38 @@ may contain ASCII letters, digits, underscores, dots and hyphens. Start it
 with a letter, digit or underscore. The application label and the C++
 module name stay independent of the project name.
 
-Copier selects the latest stable tag. Pass `--vcs-ref` with a reviewed
-revision to select another release. For a local template use its checkout path
-and `--vcs-ref HEAD`. The [Copier configuration](copier.yml) runs the project launcher
-to resolve dependencies and verify the result.
-For a manual review, use `--skip-tasks` in place of `--trust` and run
-the two commands below after inspecting the generated files.
+### Choose a dependency source
+
+Copier offers two choices for `dependency_source`. Both declare
+`cxx_rules` and `cpp_devtools` as root development dependencies.
+
+| Choice | What goes into the generated manifest | How Buck2 obtains the code |
+| --- | --- | --- |
+| `registry` (default) | Exact `owner/package@version` selectors | Downloads archives from the official Registry and checks their SHA-256 digests |
+| `git` | Git URLs and full commit IDs from this checkout | Fetches the selected Git revisions |
+
+To use Git, run the following command from the parent directory.
 
 ```sh
-./buck2 mod resolve
-./buck2 mod check
+uvx copier copy --trust --defaults --data dependency_source=git gh:buckmod/buck2-cpp-starter my-app
 ```
+
+Omit `--defaults` to choose interactively. Copier saves the choice in
+`.copier-answers.yml` for future updates. It selects the latest stable
+template tag. Pass `--vcs-ref` to select a reviewed revision.
+
+For Registry projects, each template release supplies the [exact release
+records](copier/records.json) for its [manifest](MODULE.bzl.jinja).
+The [setup task](copier/resolve.py) passes a temporary copy to
+`./buck2 mod resolve --records`. Buck2 records the selected URLs and
+digests in the project lock. Initialization needs only the bundled
+resolver. The first build still needs access to the archives.
+
+For a manual review, use `--skip-tasks` in place of `--trust`. After
+inspection, run `buckmod sync` for Registry projects or `./buck2 mod resolve`
+for Git projects, then run `./buck2 mod check`. To use the bundled records
+directly, run `python3 /path/to/starter/copier/resolve.py registry` from
+the project root with a matching template checkout.
 
 Commit the generated project, including `.copier-answers.yml`, `buck2`,
 `.buckconfig`, `MODULE.bzl` and `.buckconfig.d/modules.lock`. Subsequent
@@ -62,25 +83,25 @@ checkouts can build directly. Keep machine settings in `.buckconfig.local`.
 
 ## Update a generated project
 
-Start from a clean Git worktree. For updates between version tags, run
-`uvx copier update --trust` in the generated project. Copier renders the
-old and new versions and merges local edits. The template regenerates the
-lock after the merge. If there are conflicts,
-resolve them and rerun the two commands above. Review the diff and
-run the tests before committing.
+Start from a clean Git worktree. Review the new tag, then run
+`uvx copier update --trust`. Copier merges local edits before regenerating
+and checking the lock. Resolve any conflicts in the manifest, import
+missing Registry records with `buckmod sync` if needed, and run
+`./buck2 mod resolve` and `./buck2 mod check`. Inspect the diff and run
+the tests before committing.
 
 The root manifest uses a dedicated Starlark environment. Put shared values
 above the final `module(...)` call. Source constructors are predeclared.
 `./buck2 mod graph` and `./buck2 mod explain cxx_rules` inspect the installed
 lock offline. Use `./buck2 mod check` to compare it with the declaration.
 
-To update Git dependencies independently, change the commit IDs in
-[MODULE.bzl](MODULE.bzl). To update Buck2, replace the executable `buck2`
-file with the [launcher from the desired release](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release).
-Run `./buck2 mod resolve` and `./buck2 mod check` after
-changing the launcher or Git pins. For published packages, follow the
-[registry guide](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
-The optional Rust client imports missing records with `buckmod sync`.
+The optional [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
+can update packages independently of the template. Check releases with
+`buckmod outdated` and review changes with `buckmod update --dry-run`.
+After editing Registry versions by hand, run `buckmod sync`. For Git,
+change the commit IDs and run `./buck2 mod resolve`. To update Buck2,
+replace the [launcher](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release)
+and run `./buck2 mod resolve`. Check the result with `./buck2 mod check`.
 
 The [root configuration](.buckconfig) registers BXL aliases. Run
 `./buck2 bxl compdb -- --help` to see its arguments. When dropping
@@ -149,3 +170,13 @@ The [system adapter](buck/system.bzl) uses an installed compiler or an
 explicit compiler distribution. For MSan, supply an instrumented runtime
 to the Clang registration. The [optional clangup example](examples/clangup/README.md)
 adds pinned Linux SDKs and builds instrumented libc++ on demand.
+
+## Refresh the template pins
+
+To refresh the template, update the exact selectors in
+[`MODULE.bzl.jinja`](MODULE.bzl.jinja), then run `buckmod sync` in a
+reviewed Registry project with those selectors. Copy the JSON object
+from the `# buckmod.records` line of its lock into
+[`copier/records.json`](copier/records.json). The lifecycle test compares
+these records with the generated lock. Maintain the Git pins separately
+in [`MODULE.bzl`](MODULE.bzl).

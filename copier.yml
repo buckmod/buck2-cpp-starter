@@ -3,6 +3,7 @@ _exclude:
   - .git
   - .github
   - examples
+  - copier
   - copier.yml
   - buck-out
   - .buckmod
@@ -19,10 +20,21 @@ project_name:
     Start with a letter, digit or underscore. Use only ASCII letters, digits, underscores, dots and hyphens.
     {% endif %}
 
+dependency_source:
+  type: str
+  help: Where should Buck2 fetch the toolchain rules and developer tools?
+  choices:
+    Registry: registry
+    Git: git
+  default: registry
+
 # Derive the lock from the final manifest. During updates Copier also
 # renders old and new trees in temporary directories before merging.
 _tasks:
-  - command: &resolve ["./buck2", "mod", "resolve"]
+  - command: &resolve
+      - "{{ _copier_python }}"
+      - "{{ _copier_conf.src_path }}/copier/resolve.py"
+      - "{{ dependency_source }}"
     when: &copy "{{ _copier_operation == 'copy' }}"
   - command: &check ["./buck2", "mod", "check"]
     when: *copy

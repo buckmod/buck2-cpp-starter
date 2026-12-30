@@ -26,20 +26,31 @@ above the final `module(...)` call. Source constructors are predeclared.
 `./buck2 mod graph` and `./buck2 mod explain cxx_rules` inspect the installed
 lock offline. Use `./buck2 mod check` to compare it with the declaration.
 
-Change Git revisions in [MODULE.bzl](MODULE.bzl). Keep [BXL aliases](.buckconfig)
-in sync with the tools you select. To [upgrade Buck2](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release),
-replace the launcher with the executable `buck2` asset from the selected
-release. After changing Git pins or the launcher, regenerate the lock
-and commit it alongside the changed inputs.
+{% if dependency_source == "registry" -%}
+[MODULE.bzl](MODULE.bzl) selects published releases from the
+[official Registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
+Use the optional [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
+to inspect or update them.
 
 ```sh
-./buck2 mod resolve
-./buck2 mod check
+buckmod outdated
+buckmod update --dry-run
+buckmod update
 ```
 
-To use [registry packages](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
-import missing records with `buckmod sync`. The optional Rust client
-handles catalog access. `./buck2 mod graph` displays the selected packages.
+After editing versions by hand, run `buckmod sync` to import the release
+records and refresh the lock.
+{% else -%}
+[MODULE.bzl](MODULE.bzl) pins Git revisions. Change the full commit IDs
+and run `./buck2 mod resolve` to refresh the lock. When adding
+[Registry packages](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
+import missing records with `buckmod sync`.
+{% endif %}
+Keep [BXL aliases](.buckconfig) in sync with the tools you select.
+To [upgrade Buck2](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release),
+replace the launcher with the executable `buck2` asset from the selected
+release, then run `./buck2 mod resolve`. Check the result with
+`./buck2 mod check` and commit the lock alongside the changed inputs.
 
 For template updates, commit your changes first. Review the template
 revision before running `uvx copier update --trust` and inspect the diff.
