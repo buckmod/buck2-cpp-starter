@@ -2,6 +2,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ./buck2 mod check
+python3 -B -m unittest discover -s .github/tests -v
+./buck2 bxl //examples/clangup/tests/clangup.bxl:test
+python3 -B -m unittest discover -s examples/clangup/tests -v
 python3 - <<'CHECK'
 import configparser
 
@@ -60,6 +63,8 @@ test -x ./buck2
 ./buck2 mod --help | grep -F resolve
 test ! -e .github
 test ! -e copier.yml
+test ! -e examples
+test ! -e buck/pins.json
 grep -Fq '"sample",' MODULE.bzl
 test -s .copier-answers.yml
 cmp buck/sdk.bzl "$work/template/buck/sdk.bzl"

@@ -1,3 +1,3 @@
-"""Project input to clangup. An empty selection uses the local compiler."""
+"""The workspace can supply named target profiles through an SDK adapter."""
 
 SDK = {}

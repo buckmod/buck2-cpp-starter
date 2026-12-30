@@ -1,15 +1,23 @@
-"""Connect the root project's development dependencies to its toolchains cell."""
+"""Compose the root project's C++ toolchains and build policy."""
 
-load("@cxx_rules//:clangup.bzl", "clangup", "declare_sdk")
-load("@cxx_rules//config:defs.bzl", _constraints = "cpp_constraints")
+load("@cxx_rules//config:defs.bzl", "declare_constraints", "project_settings")
 load("@cxx_rules//platforms:defs.bzl", _platform = "remote_platform")
-load("@cxx_rules//toolchains:defs.bzl", _toolchains = "cpp_toolchains")
-load(":config.bzl", "compiler")
-load(":pins.json", pins = "value")
+load("@cxx_rules//toolchains:clang.bzl", "clang_toolchain")
+load("@cxx_rules//toolchains:common.bzl", "project_options")
+load("@cxx_rules//toolchains:gcc.bzl", "gcc_toolchain")
+load("@prelude//cxx/modules:toolchain.bzl", "module_toolchain")
+load(":config.bzl", "CONFIG", "compiler", "declare_sdk_platforms")
 load(":sdk.bzl", "SDK")
+load(":system.bzl", "compiler_inputs")
 
 remote_platform = _platform
 _COMPILER = compiler()
+_CLANG = _COMPILER == "clang"
+_SETTINGS = project_settings(
+    _COMPILER,
+    package = CONFIG,
+    application_axes = {"non_cascading": ["off", "on"]} if _CLANG else {},
+)
 
 def _policy(key, default):
     value = read_root_config("cxx", key)
@@ -20,24 +28,29 @@ def _policy(key, default):
     return value == "true"
 
 def cpp_constraints():
-    _constraints(compiler = _COMPILER, targets = SDK.get("targets", {}))
+    targets = SDK.get("targets", {})
+    declare_constraints(_SETTINGS)
+    declare_sdk_platforms(targets)
+    native.configuration_alias(
+        name = "default",
+        actual = ":sdk-" + list(targets)[0] if targets else "prelude//platforms:default",
+        visibility = ["PUBLIC"],
+    )
 
 def cpp_toolchains(**kwargs):
-    selection = clangup(pins = pins, **SDK) if SDK else None
-    options = declare_sdk(selection)
-    if options and ("prefix" in kwargs or any([k in kwargs for k in options])):
-        fail("Choose the SDK or explicit compiler inputs")
-    settings = options | kwargs
-    if "prefix" not in settings and "distribution" not in settings:
-        key = "llvm_prefix" if _COMPILER == "clang" else "gcc_prefix"
-        settings["prefix"] = read_root_config("cxx", key, "/usr")
-    if _COMPILER == "clang":
-        settings.setdefault("portable_bmi", _policy("portable_bmi", False))
-        settings.setdefault("unwind_dir", read_root_config("cxx", "libunwind_dir", ""))
-    settings.setdefault("allow_cache_upload", _policy("allow_cache_upload", None))
-    _toolchains(
-        compiler = _COMPILER,
-        host_sdk = read_root_config("cxx", "host_sdk"),
-        targets = selection.targets if selection else {},
-        **settings
+    inputs = compiler_inputs(_SETTINGS, SDK, **kwargs)
+    options = project_options(_SETTINGS, standard = "23") | inputs
+    options.setdefault("allow_cache_upload", _policy("allow_cache_upload", None))
+    if _CLANG:
+        options.setdefault("portable_bmi", _policy("portable_bmi", False))
+        options.setdefault("unwind_dir", read_root_config("cxx", "libunwind_dir", ""))
+        clang_toolchain(_SETTINGS, **options)
+    else:
+        gcc_toolchain(_SETTINGS, **options)
+    module_toolchain(
+        name = "modules",
+        prefix = options.get("prefix"),
+        distribution = options.get("distribution"),
+        experimental_non_cascading = _SETTINGS.select("non_cascading", {"on": True}, False) if _CLANG else False,
+        visibility = ["PUBLIC"],
     )

@@ -2,6 +2,7 @@ _min_copier_version: "9.19.0"
 _exclude:
   - .git
   - .github
+  - examples
   - copier.yml
   - buck-out
   - .buckmod

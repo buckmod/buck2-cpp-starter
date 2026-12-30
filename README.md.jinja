@@ -69,13 +69,41 @@ only at the workspace root. Use `-m release` to change the preset and
 `-c cxx.compiler=gcc` to select GCC. Put machine-specific `[cxx]` settings
 such as `llvm_prefix` or `gcc_prefix` in `.buckconfig.local`.
 
-[The project bindings](buck/rules.bzl) pass explicit inputs to the toolchain
-constructors. The [toolchains cell](buck/toolchains/.buckconfig) uses
-`TOOLCHAINS` as its build file name. It [registers tools](buck/toolchains/TOOLCHAINS)
-and [declares constraints](buck/toolchains/config/TOOLCHAINS) separately.
-A recursive `BUCK` query on the imported library skips those registrations.
+### Combine build settings
 
-Keep `SDK = {}` in [buck/sdk.bzl](buck/sdk.bzl) for an installed compiler.
-For [pinned SDKs](https://github.com/buckmod/rules_cpp_toolchain#pin-a-linux-sdk),
-commit the selection and `buck/pins.json` together. A change to an SDK pin
-takes effect at the next build. Changing a Git dependency requires `mod resolve`.
+The [configuration model](https://github.com/buckmod/rules_cpp_toolchain/blob/main/README.md#configuration-model)
+explains how Buck2 applies modifiers. The starter defines the following
+presets in [buck/config.bzl](buck/config.bzl). Use `-m opt` to change
+optimization alone or `-m release` to apply the complete release preset.
+
+| Preset | Optimization | Debug info | Assertions | Clang libc++ hardening | LTO |
+| --- | --- | --- | --- | --- | --- |
+| `debug` (default) | Off | Full | On | Debug | Off |
+| `fastbuild` | Off | Off | On | Debug | Off |
+| `release` | Speed | Off | Off | Fast | Thin with Clang, full with GCC |
+
+```sh
+./buck2 build //app:app -m release -m symbols -m no_lto
+./buck2 test //app:smoke -m asan -m ubsan
+./buck2 bxl explain -m release -m size -- --target root//app:app
+```
+
+Use `-m assertions` to keep assertions in a release build. ASan, TSan,
+LSan and MSan share one setting. UBSan has its own switch.
+`-m no_sanitize` clears both. Linux Clang can use `-m split_dwarf`
+with LTO off. `-m symbols` and `-m no_symbols` select other values of
+the same debug information setting.
+
+Define project aliases in [PACKAGE](PACKAGE) with `cpp_config`, for
+example `aliases = {"production": ["release", "no_rtti"]}`. The compiler
+receives the resulting values. [Project bindings](buck/rules.bzl)
+choose the compiler, C++23, the `project_options` defaults and the matching
+Prelude module tools. Override options in `cpp_toolchains(...)` in
+[buck/toolchains/TOOLCHAINS](buck/toolchains/TOOLCHAINS). That file also
+registers Python, genrule and test tools. The [configuration package](buck/toolchains/config/TOOLCHAINS)
+declares the constraints and default platform.
+
+The [system adapter](buck/system.bzl) uses an installed compiler or an
+explicit compiler distribution. For MSan, supply an instrumented runtime
+to the Clang registration. The [optional clangup example](https://github.com/buckmod/buck2-cpp-starter/tree/main/examples/clangup)
+adds pinned Linux SDKs and builds instrumented libc++ on demand.
