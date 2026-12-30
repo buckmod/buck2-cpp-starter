@@ -1,10 +1,12 @@
 # {{ project_name }}
 
 Install [DotSlash](https://dotslash-cli.com/), Git, Python 3.11+ and a
-local C++ toolchain. The checked-in `./buck2` launcher pins a
-[Buck2 release](https://github.com/buckmod/buck2/releases) with Prelude
-and Buckmod. Clang needs clang-scan-deps, libc++, and LLD. On Linux,
+local C++ toolchain. Clang needs clang-scan-deps, libc++ and LLD. On Linux,
 select GCC with `-c cxx.compiler=gcc`.
+
+DotSlash downloads each pinned tool on first use. [`./buck2`](buck2)
+builds the project and resolves the module graph. [`./buckmod`](buckmod)
+edits direct dependencies and queries the Registry.
 
 ```sh
 ./buck2 mod check
@@ -29,24 +31,29 @@ lock offline. Use `./buck2 mod check` to compare it with the declaration.
 {% if dependency_source == "registry" -%}
 [MODULE.bzl](MODULE.bzl) selects published releases from the
 [official Registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
-Use the optional [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
+Use the [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
 to inspect or update them.
 
 ```sh
-buckmod outdated
-buckmod update --dry-run
-buckmod update
+./buckmod outdated
+./buckmod update --dry-run
+./buckmod update
 ```
 
-After editing versions by hand, run `buckmod sync` to import the release
+After editing versions by hand, run `./buckmod sync` to import the release
 records and refresh the lock.
 {% else -%}
-[MODULE.bzl](MODULE.bzl) pins Git revisions. Change the full commit IDs
-and run `./buck2 mod resolve` to refresh the lock. When adding
+[MODULE.bzl](MODULE.bzl) pins Git revisions. Use `./buckmod outdated` to
+list them. To update a pin, pass a full commit ID to
+`./buckmod update cxx_rules --rev "$COMMIT"`. After editing the manifest
+by hand, run `./buck2 mod resolve` to refresh the lock. When adding
 [Registry packages](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry),
-import missing records with `buckmod sync`.
+import missing records with `./buckmod sync`.
 {% endif %}
 Keep [BXL aliases](.buckconfig) in sync with the tools you select.
+To update the CLI, replace `./buckmod` with the executable launcher from
+a [CLI release](https://github.com/buckmod/buckmod/releases) and check
+`./buckmod --version`. The CLI version is independent of Buck2.
 To [upgrade Buck2](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release),
 replace the launcher with the executable `buck2` asset from the selected
 release, then run `./buck2 mod resolve`. Check the result with
@@ -69,7 +76,7 @@ consumer's alias for `calc`.
 
 ## Configure the compiler
 
-The launcher supplies `cxx_module` and `cxx_module_binary` through Prelude.
+Buck2 supplies `cxx_module` and `cxx_module_binary` through Prelude.
 Call the rules directly in BUCK files and use `native.cxx_module` or
 `native.cxx_module_binary` inside Starlark macros. An imported library
 uses the same rules and configured toolchains as the root.

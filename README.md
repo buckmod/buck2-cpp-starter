@@ -2,17 +2,22 @@
 
 This repository builds a C++ application that imports the `math` module.
 Clone it to try the example, or use Copier to create a project with its own
-[Buckmod](https://github.com/buckmod/buckmod) name and lock. The checked-in
-[DotSlash launcher](buck2) pins [Buck2 2026-12-15.1](https://github.com/buckmod/buck2/releases/tag/2026-12-15.1)
-with Prelude, C++ module rules and the resolver. Copier defaults to
-published Registry packages. The repository checkout doubles as the
+[Buckmod](https://github.com/buckmod/buckmod) name and lock. Each project
+includes two DotSlash launchers.
+
+- [`./buck2`](buck2) pins [Buck2 2026-12-15.1](https://github.com/buckmod/buck2/releases/tag/2026-12-15.1)
+  with Prelude, C++ module rules and the resolver.
+- [`./buckmod`](buckmod) pins [Buckmod CLI v0.1.0](https://github.com/buckmod/buckmod/releases/tag/v0.1.0)
+  for registry access and direct dependency edits.
+
+Copier defaults to published Registry packages. The checkout doubles as the
 Git example and pins both development packages in [MODULE.bzl](MODULE.bzl).
 
 ## Run the example
 
 Install Git, [DotSlash](https://dotslash-cli.com/), Python 3.11+ and a local
 C++ toolchain. The default Clang configuration uses clang-scan-deps,
-libc++ and LLD. DotSlash downloads Buck2 on first use. Buck2 fetches
+libc++ and LLD. DotSlash downloads each tool on first use. Buck2 fetches
 the Git cells as needed. The checked-in lock is ready to build.
 
 ```sh
@@ -72,12 +77,12 @@ digests in the project lock. Initialization needs only the bundled
 resolver. The first build still needs access to the archives.
 
 For a manual review, use `--skip-tasks` in place of `--trust`. After
-inspection, run `buckmod sync` for Registry projects or `./buck2 mod resolve`
+inspection, run `./buckmod sync` for Registry projects or `./buck2 mod resolve`
 for Git projects, then run `./buck2 mod check`. To use the bundled records
 directly, run `python3 /path/to/starter/copier/resolve.py registry` from
 the project root with a matching template checkout.
 
-Commit the generated project, including `.copier-answers.yml`, `buck2`,
+Commit the generated project, including `.copier-answers.yml`, `buck2`, `buckmod`,
 `.buckconfig`, `MODULE.bzl` and `.buckconfig.d/modules.lock`. Subsequent
 checkouts can build directly. Keep machine settings in `.buckconfig.local`.
 
@@ -86,7 +91,7 @@ checkouts can build directly. Keep machine settings in `.buckconfig.local`.
 Start from a clean Git worktree. Review the new tag, then run
 `uvx copier update --trust`. Copier merges local edits before regenerating
 and checking the lock. Resolve any conflicts in the manifest, import
-missing Registry records with `buckmod sync` if needed, and run
+missing Registry records with `./buckmod sync` if needed, and run
 `./buck2 mod resolve` and `./buck2 mod check`. Inspect the diff and run
 the tests before committing.
 
@@ -95,11 +100,16 @@ above the final `module(...)` call. Source constructors are predeclared.
 `./buck2 mod graph` and `./buck2 mod explain cxx_rules` inspect the installed
 lock offline. Use `./buck2 mod check` to compare it with the declaration.
 
-The optional [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
+The project's [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
 can update packages independently of the template. Check releases with
-`buckmod outdated` and review changes with `buckmod update --dry-run`.
-After editing Registry versions by hand, run `buckmod sync`. For Git,
-change the commit IDs and run `./buck2 mod resolve`. To update Buck2,
+`./buckmod outdated` and review changes with `./buckmod update --dry-run`.
+After editing Registry versions by hand, run `./buckmod sync`. For Git,
+preview a revision with `./buckmod update cxx_rules --rev "$COMMIT" --dry-run`,
+or edit the commit IDs and run `./buck2 mod resolve`.
+
+To upgrade the CLI, replace `./buckmod` with the executable launcher from
+a [CLI release](https://github.com/buckmod/buckmod/releases) and verify
+`./buckmod --version`. The project lock stays valid. To update Buck2,
 replace the [launcher](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#pin-the-buck2-release)
 and run `./buck2 mod resolve`. Check the result with `./buck2 mod check`.
 
@@ -121,7 +131,7 @@ consumer's alias for `calc`.
 
 ## Configure the compiler
 
-The launcher supplies `cxx_module` and `cxx_module_binary` through Prelude.
+Buck2 supplies `cxx_module` and `cxx_module_binary` through Prelude.
 Call the rules directly in BUCK files and use `native.cxx_module` or
 `native.cxx_module_binary` inside Starlark macros. An imported library
 uses the same rules and configured toolchains as the root.
@@ -174,7 +184,7 @@ adds pinned Linux SDKs and builds instrumented libc++ on demand.
 ## Refresh the template pins
 
 To refresh the template, update the exact selectors in
-[`MODULE.bzl.jinja`](MODULE.bzl.jinja), then run `buckmod sync` in a
+[`MODULE.bzl.jinja`](MODULE.bzl.jinja), then run `./buckmod sync` in a
 reviewed Registry project with those selectors. Copy the JSON object
 from the `# buckmod.records` line of its lock into
 [`copier/records.json`](copier/records.json). The lifecycle test compares
