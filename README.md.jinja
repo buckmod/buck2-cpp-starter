@@ -26,7 +26,10 @@ A fresh checkout builds directly from `.buckconfig.d/modules.lock`.
 The root manifest uses a dedicated Starlark environment. Put shared values
 above the final `module(...)` call. Source constructors are predeclared.
 `./buck2 mod graph` and `./buck2 mod explain cxx_rules` inspect the installed
-lock offline. Use `./buck2 mod check` to compare it with the declaration.
+lock offline. For example, `cxx_rules` is this project's alias for
+`buckmod/rules_cpp_toolchain`. Its canonical cell is
+`buckmod.rules_cpp_toolchain`. Use `./buck2 mod check` to compare the
+lock with the declaration.
 
 {% if dependency_source == "registry" -%}
 [MODULE.bzl](MODULE.bzl) selects published releases from the

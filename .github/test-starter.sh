@@ -11,7 +11,7 @@ import configparser
 lock = configparser.ConfigParser(interpolation=None)
 lock.read(".buckconfig.d/modules.lock")
 for name in ("cpp_devtools", "rules_cpp_toolchain"):
-    assert lock["buckmod_packages"]["_bmr_buckmod__" + name] == "buckmod/" + name
+    assert lock["buckmod_packages"]["buckmod." + name] == "buckmod/" + name
     assert name not in lock["cells"]
 CHECK
 ./buck2 test //app:smoke
@@ -83,6 +83,10 @@ source, template = sys.argv[1], Path(sys.argv[2])
 path = Path(".buckconfig.d/modules.lock")
 lock = configparser.ConfigParser(interpolation=None)
 lock.read(path)
+assert dict(lock["buckmod_packages"]) == {
+    "buckmod." + name: "buckmod/" + name
+    for name in ("cpp_devtools", "rules_cpp_toolchain")
+}
 if source == "registry":
     records = json.loads((template / "copier/records.json").read_text())
     line = next(line for line in path.read_text().splitlines() if line.startswith("# buckmod.records "))

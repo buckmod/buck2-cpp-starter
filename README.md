@@ -5,7 +5,7 @@ Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. Each project
 includes two DotSlash launchers.
 
-- [`./buck2`](buck2) pins [Buck2 2026-12-15.1](https://github.com/buckmod/buck2/releases/tag/2026-12-15.1)
+- [`./buck2`](buck2) pins [Buck2 2026-12-15.2](https://github.com/buckmod/buck2/releases/tag/2026-12-15.2)
   with Prelude, C++ module rules and the resolver.
 - [`./buckmod`](buckmod) pins [Buckmod CLI v0.1.0](https://github.com/buckmod/buckmod/releases/tag/v0.1.0)
   for registry access and direct dependency edits.
@@ -52,7 +52,10 @@ module name stay independent of the project name.
 ### Choose a dependency source
 
 Copier offers two choices for `dependency_source`. Both declare
-`cxx_rules` and `cpp_devtools` as root development dependencies.
+`cxx_rules` and `cpp_devtools` as root development dependencies. The
+`cxx_rules` alias refers to package `buckmod/rules_cpp_toolchain` in both
+cases. Run `./buck2 mod explain cxx_rules` to see its canonical cell
+`buckmod.rules_cpp_toolchain` and selected source.
 
 | Choice | What goes into the generated manifest | How Buck2 obtains the code |
 | --- | --- | --- |
