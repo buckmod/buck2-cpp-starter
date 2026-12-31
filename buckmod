@@ -4,38 +4,38 @@
   "name": "buckmod",
   "platforms": {
     "linux-x86_64": {
-      "size": 2968211,
+      "size": 2984811,
       "hash": "sha256",
-      "digest": "a7a40046a38caa6916d577863822f74c8b224a32974e4d6743ffdf92104060c7",
+      "digest": "779be8ef54fb48930977de53a062d2e4a9fb963f25dfa9cf70812d83e9b678b0",
       "format": "tar.gz",
       "path": "buckmod",
       "providers": [
         {
-          "url": "https://github.com/buckmod/buckmod/releases/download/v0.1.0/buckmod-x86_64-unknown-linux-musl.tar.gz"
+          "url": "https://github.com/buckmod/buckmod/releases/download/v0.2.0/buckmod-x86_64-unknown-linux-musl.tar.gz"
         }
       ]
     },
     "linux-aarch64": {
-      "size": 2814056,
+      "size": 2825906,
       "hash": "sha256",
-      "digest": "49f492deaa5fc1635a32eae8a16b4382ca109688914f7e7f9d6e80311438fd31",
+      "digest": "31b29cbe42e77770f77cd3edb762f572cf36015969e630e654ba04ec1b81cb93",
       "format": "tar.gz",
       "path": "buckmod",
       "providers": [
         {
-          "url": "https://github.com/buckmod/buckmod/releases/download/v0.1.0/buckmod-aarch64-unknown-linux-musl.tar.gz"
+          "url": "https://github.com/buckmod/buckmod/releases/download/v0.2.0/buckmod-aarch64-unknown-linux-musl.tar.gz"
         }
       ]
     },
     "macos-aarch64": {
-      "size": 2619741,
+      "size": 2725005,
       "hash": "sha256",
-      "digest": "a1f93d0b81b7876a4a539345a48cece9e24416c8dc5dda423b835ea2161bff11",
+      "digest": "5d74717a924f3e58a5b805035bd3a847ee17d54feca1e68ff47e39a71fb5d2c9",
       "format": "tar.gz",
       "path": "buckmod",
       "providers": [
         {
-          "url": "https://github.com/buckmod/buckmod/releases/download/v0.1.0/buckmod-aarch64-apple-darwin.tar.gz"
+          "url": "https://github.com/buckmod/buckmod/releases/download/v0.2.0/buckmod-aarch64-apple-darwin.tar.gz"
         }
       ]
     }

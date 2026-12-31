@@ -6,7 +6,7 @@ select GCC with `-c cxx.compiler=gcc`.
 
 DotSlash downloads each pinned tool on first use. [`./buck2`](buck2)
 builds the project and resolves the module graph. [`./buckmod`](buckmod)
-edits direct dependencies and queries the Registry.
+edits dependencies and queries the Registry.
 
 ```sh
 ./buck2 mod check
@@ -42,6 +42,11 @@ to inspect or update them.
 ./buckmod update --dry-run
 ./buckmod update
 ```
+
+For conflicting packaging revisions, preview root overrides with
+`./buckmod unify --dry-run`. Registry `add` and `update` also propose these
+overrides. Review compatibility before using `--upstream` to allow
+selection across upstream releases.
 
 After editing versions by hand, run `./buckmod sync` to import the release
 records and refresh the lock.

@@ -71,6 +71,7 @@ check_source() {
     grep -Fxq "dependency_source: $1" .copier-answers.yml
     test -x ./buckmod
     cmp ./buckmod "$work/template/buckmod"
+    ./buckmod unify --help >/dev/null
     ./buckmod --offline remove cpp_devtools --dry-run | grep -F '"cpp_devtools"' >/dev/null
     ./buck2 mod check
     python3 - "$1" "$work/template" <<'CHECK'

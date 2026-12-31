@@ -7,8 +7,8 @@ includes two DotSlash launchers.
 
 - [`./buck2`](buck2) pins [Buck2 2026-12-15.2](https://github.com/buckmod/buck2/releases/tag/2026-12-15.2)
   with Prelude, C++ module rules and the resolver.
-- [`./buckmod`](buckmod) pins [Buckmod CLI v0.1.0](https://github.com/buckmod/buckmod/releases/tag/v0.1.0)
-  for registry access and direct dependency edits.
+- [`./buckmod`](buckmod) pins [Buckmod CLI v0.2.0](https://github.com/buckmod/buckmod/releases/tag/v0.2.0)
+  for registry access, dependency edits and version unification.
 
 Copier defaults to published Registry packages. The checkout doubles as the
 Git example and pins both development packages in [MODULE.bzl](MODULE.bzl).
@@ -106,6 +106,9 @@ lock offline. Use `./buck2 mod check` to compare it with the declaration.
 The project's [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
 can update packages independently of the template. Check releases with
 `./buckmod outdated` and review changes with `./buckmod update --dry-run`.
+Preview [root overrides](https://github.com/buckmod/buckmod/blob/main/docs/cli.md#unify-version-requests)
+for conflicting packaging revisions with `./buckmod unify --dry-run`.
+Registry `add` and `update` include these proposals in the same diff.
 After editing Registry versions by hand, run `./buckmod sync`. For Git,
 preview a revision with `./buckmod update cxx_rules --rev "$COMMIT" --dry-run`,
 or edit the commit IDs and run `./buck2 mod resolve`.
