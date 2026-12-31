@@ -7,12 +7,12 @@
     "sha256": "6afdd98f856bba0bb4d77e1dec62e0dab0d8fe68be3a74cba4f3e01848796687",
     "url": "https://registry.buckmod.dev/modules/buckmod/cpp_devtools/6afdd98f856bba0bb4d77e1dec62e0dab0d8fe68be3a74cba4f3e01848796687.tar.gz"
   },
-  "buckmod/rules_cpp_toolchain@0.2.0": {
+  "buckmod/rules_cpp_toolchain@0.2.1": {
     "platform": [
       "prelude",
       "toolchains"
     ],
-    "sha256": "aab9bb9803f0ebb1995fd1794063038e1a9466ef8e6f92158afb0e2a5c990826",
-    "url": "https://registry.buckmod.dev/modules/buckmod/rules_cpp_toolchain/aab9bb9803f0ebb1995fd1794063038e1a9466ef8e6f92158afb0e2a5c990826.tar.gz"
+    "sha256": "45c2f50e74e1236529ba656d1525212f338d414fb35fd0a997dbee4bc1f7d7f3",
+    "url": "https://registry.buckmod.dev/modules/buckmod/rules_cpp_toolchain/45c2f50e74e1236529ba656d1525212f338d414fb35fd0a997dbee4bc1f7d7f3.tar.gz"
   }
 }

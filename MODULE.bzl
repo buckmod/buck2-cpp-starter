@@ -8,7 +8,7 @@ module(
         ),
         "cxx_rules": git(
             "https://github.com/buckmod/rules_cpp_toolchain.git",
-            commit = "2da89367b415c058da27b57de3efe7154b54984e",
+            commit = "43e48a3d4178823acabec5c37b21f2a56b85da47",
             package = "buckmod/rules_cpp_toolchain",
         ),
     },

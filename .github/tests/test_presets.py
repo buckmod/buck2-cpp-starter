@@ -158,10 +158,26 @@ class Presets(unittest.TestCase):
             remote_platform(name="worker", properties={})
         """,
         )
+        self.write(
+            "cache.bxl",
+            """
+            load("@prelude//cxx:cxx_toolchain_types.bzl", "CxxToolchainInfo")
+
+            def _policy(ctx):
+                cxx = ctx.configured_targets("toolchains//:cxx")
+                info = ctx.analysis(cxx).providers()[CxxToolchainInfo]
+                ctx.output.print_json([
+                    info.c_compiler_info.allow_cache_upload,
+                    info.cxx_compiler_info.allow_cache_upload,
+                ])
+
+            policy = bxl_main(impl = _policy, cli_args = {})
+            """,
+        )
 
         def policy(platform, *options):
             flags = ("-c", "build.execution_platforms=" + platform, *options)
-            info = self.buck2("audit", "providers", "toolchains//:cxx", *flags)
+            uploads = json.loads(self.buck2("bxl", "//cache.bxl:policy", *flags))
             actions = self.buck2(
                 "aquery",
                 "deps(//app:app)",
@@ -170,9 +186,7 @@ class Presets(unittest.TestCase):
                 ".*",
                 *flags,
             )
-            return "-fmodules-embed-all-files" in actions, info.count(
-                "allow_cache_upload=True"
-            )
+            return "-fmodules-embed-all-files" in actions, uploads
 
         for label in (
             "//buck/platforms:cache",
@@ -180,7 +194,7 @@ class Presets(unittest.TestCase):
             "//buck/platforms:worker",
             "prelude//platforms:default",
         ):
-            self.assertEqual(policy(label), (False, 0))
+            self.assertEqual(policy(label), (False, [None, None]))
             self.assertEqual(
                 policy(
                     label,
@@ -189,10 +203,11 @@ class Presets(unittest.TestCase):
                     "-c",
                     "cxx.allow_cache_upload=true",
                 ),
-                (True, 2),
+                (True, [True, True]),
             )
         self.assertEqual(
-            policy("//buck/platforms:cache", "-c", "cxx.portable_bmi=true"), (True, 0)
+            policy("//buck/platforms:cache", "-c", "cxx.portable_bmi=true"),
+            (True, [None, None]),
         )
 
     def output(self, target, *flags):
