@@ -1,4 +1,0 @@
-{% include "buck/toolchains/config/TOOLCHAINS" -%}
-{% if inline_tests %}
-constraint(name = "unit_tests", values = ["off", "on"], default = "off", visibility = ["PUBLIC"])
-{% endif -%}

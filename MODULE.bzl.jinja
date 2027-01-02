@@ -1,5 +1,4 @@
 {% if dependency_source == "registry" -%}
-{% set manifest -%}
 module(
     {{ project_name | tojson }},
     dev_deps = {
@@ -7,19 +6,7 @@ module(
         "cxx_rules": "buckmod/rules_cpp_toolchain@0.2.1",
     },
 )
-{%- endset -%}
 {% else -%}
 {% set manifest %}{% include "MODULE.bzl" %}{% endset -%}
-{% set manifest = manifest | replace('"buck2-cpp-starter"', project_name | tojson, 1) -%}
+{{ manifest | replace('"buck2-cpp-starter"', project_name | tojson, 1) }}
 {% endif -%}
-{% if inline_tests -%}
-{% set packages -%}
-deps = {
-        "rules_mtest": "zhscn/mtest.rules@0.1.0",
-    },
-    dev_deps = {
-        "mtest": "zhscn/mtest@0.1.0",
-{%- endset -%}
-{% set manifest = manifest | replace("dev_deps = {", packages, 1) -%}
-{% endif -%}
-{{ manifest | trim }}

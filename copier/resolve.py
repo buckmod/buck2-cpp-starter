@@ -7,11 +7,8 @@ import tempfile
 from pathlib import Path
 
 
-def resolve(source, tests="plain"):
+def resolve(source):
     cmd = ["./buck2", "mod", "resolve"]
-    if tests == "inline":
-        # The registry supplies both mtest packages even for Git toolchains.
-        return subprocess.run(["./buckmod", "sync"], check=False).returncode
     if source == "git":
         return subprocess.run(cmd, check=False).returncode
     if source != "registry":
@@ -27,4 +24,4 @@ def resolve(source, tests="plain"):
 
 
 if __name__ == "__main__":
-    sys.exit(resolve(*sys.argv[1:]))
+    sys.exit(resolve(sys.argv[1]))

@@ -33,7 +33,7 @@ done
 
 work=$(mktemp -d)
 cleanup() {
-    for project in "$work/"*-sample "$work/"*-inline; do
+    for project in "$work/registry-sample" "$work/git-sample"; do
         if [[ -x "$project/buck2" ]]; then
             (cd "$project" && ./buck2 kill) >/dev/null 2>&1 || true
         fi
@@ -55,32 +55,6 @@ copier copy --trust --defaults "$PWD" "$work/registry-sample"
 copier copy --trust --defaults --data dependency_source=git "$PWD" "$work/git-sample"
 copier copy --skip-tasks --defaults --data project_name=calc "$PWD" "$work/other"
 grep -Fq '"calc",' "$work/other/MODULE.bzl"
-for source in registry git; do
-    plain="$work/$source-sample"
-    for file in PACKAGE math/BUCK math/square.cc buck/toolchains/config/TOOLCHAINS; do
-        cmp "$file" "$plain/$file"
-    done
-    inline="$work/$source-inline"
-    setup=--skip-tasks
-    if [[ -n ${BUCKMOD_REGISTRY:-} ]]; then setup=--trust; fi
-    copier copy "$setup" --defaults -d dependency_source="$source" -d inline_tests=true "$PWD" "$inline"
-    grep -Fxq 'inline_tests: true' "$inline/.copier-answers.yml"
-    grep -Fq '"rules_mtest": "zhscn/mtest.rules@' "$inline/MODULE.bzl"
-    grep -Fq '"mtest": "zhscn/mtest@' "$inline/MODULE.bzl"
-    grep -Fq '@rules_mtest//:defs.bzl' "$inline/math/BUCK"
-    grep -Fq 'unit_tests[on]' "$inline/PACKAGE"
-    grep -Fq 'MTEST_CASE(' "$inline/math/square.cc"
-    if [[ -n ${BUCKMOD_REGISTRY:-} ]]; then
-        (
-            cd "$inline"
-            ./buck2 mod check
-            ./buck2 test //...
-            ./buck2 run //math:math-unit -- --list | grep -Fx 'multiply opposite signs'
-            ./buck2 test //... -m release
-            ./buck2 test //math:math-unit -m release -m unit_tests
-        )
-    fi
-done
 test ! -e "$work/other/.buckconfig.d/modules.lock"
 if copier copy --skip-tasks --defaults --data 'project_name=bad name' "$PWD" "$work/bad" > "$work/invalid.log" 2>&1; then
     echo "Copier accepted an invalid Buckmod name" >&2

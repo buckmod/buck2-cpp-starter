@@ -20,27 +20,6 @@ when the implementation computes the expected square. The smoke test runs
 the same executable. Use `./buck2 bxl ci -- --target root//app:app --deps true`
 with Clang to fail on syntax, formatting or lint errors.
 
-{% if inline_tests -%}
-## Inline tests
-
-The [math implementation](math/square.cc) tests its private helper in
-Debug. The [module declaration](math/BUCK) loads the `rules_mtest` package.
-The `mtest` runtime is a development dependency. Both packages come from
-the registry selected at project creation. Use the same registry when
-running `./buckmod sync`.
-
-```sh
-./buck2 test //math:math
-./buck2 run //math:math-unit -- --list-ids
-./buck2 test //... -m release
-./buck2 test //... -m release -m unit_tests
-./buck2 test //... -m debug -m no_unit_tests
-```
-
-The [root presets](PACKAGE) turn off inline tests in Release and fastbuild.
-The application smoke test runs in every preset.
-
-{% endif -%}
 ## Update dependencies
 
 A fresh checkout builds directly from `.buckconfig.d/modules.lock`.
@@ -53,7 +32,8 @@ lock offline. For example, `cxx_rules` is this project's alias for
 lock with the declaration.
 
 {% if dependency_source == "registry" -%}
-[MODULE.bzl](MODULE.bzl) selects exact [Registry releases](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
+[MODULE.bzl](MODULE.bzl) selects published releases from the
+[official Registry](https://github.com/buckmod/buckmod/blob/main/docs/workspaces.md#select-a-registry).
 Use the [Buckmod CLI](https://github.com/buckmod/buckmod/blob/main/docs/cli.md)
 to inspect or update them.
 

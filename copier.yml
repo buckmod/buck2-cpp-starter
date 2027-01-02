@@ -28,11 +28,6 @@ dependency_source:
     Git: git
   default: registry
 
-inline_tests:
-  type: bool
-  help: Enable inline module tests with the mtest Registry packages?
-  default: false
-
 # Derive the lock from the final manifest. During updates Copier also
 # renders old and new trees in temporary directories before merging.
 _tasks:
@@ -40,7 +35,6 @@ _tasks:
       - "{{ _copier_python }}"
       - "{{ _copier_conf.src_path }}/copier/resolve.py"
       - "{{ dependency_source }}"
-      - "{{ 'inline' if inline_tests else 'plain' }}"
     when: &copy "{{ _copier_operation == 'copy' }}"
   - command: &check ["./buck2", "mod", "check"]
     when: *copy
