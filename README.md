@@ -72,7 +72,7 @@ Omit `--defaults` to choose interactively. Copier saves the choice in
 `.copier-answers.yml` for future updates. It selects the latest stable
 template tag. Pass `--vcs-ref` to select a reviewed revision.
 
-For Registry projects, each template release supplies the [exact release
+For the default Registry project, each template release supplies the [exact release
 records](copier/records.json) for its [manifest](MODULE.bzl.jinja).
 The [setup task](copier/resolve.py) passes a temporary copy to
 `./buck2 mod resolve --records`. Buck2 records the selected URLs and
@@ -88,6 +88,40 @@ the project root with a matching template checkout.
 Commit the generated project, including `.copier-answers.yml`, `buck2`, `buckmod`,
 `.buckconfig`, `MODULE.bzl` and `.buckconfig.d/modules.lock`. Subsequent
 checkouts can build directly. Keep machine settings in `.buckconfig.local`.
+
+### Enable inline tests
+
+Set `inline_tests=true` to test a private helper inside
+`math/square.cc`. The option defaults to false. Both dependency sources
+use `./buckmod sync` for inline projects. Select a registry containing
+`zhscn/mtest.rules@0.1.0` and `zhscn/mtest@0.1.0`. For the Registry
+toolchain option it must also include the [compiler and developer tool records](copier/records.json).
+
+To try a local package set, run these commands from the starter checkout.
+Set `MTEST` and `BUCKMOD` to the corresponding source directories.
+
+```sh
+python3 "$MTEST/tools/packages.py" --buckmod "$BUCKMOD" --include-records copier/records.json
+python3 -m http.server 8137 --bind 127.0.0.1 --directory "$MTEST/out"
+```
+
+From another terminal in the parent directory, select that registry and
+the local template. Keep the server available for new archive downloads.
+A lock generated this way points to the local server.
+
+```sh
+BUCKMOD_REGISTRY=http://127.0.0.1:8137 uvx copier copy --trust --defaults --vcs-ref HEAD -d inline_tests=true ./buck2-cpp-starter calc
+cd calc
+./buck2 test //...
+./buck2 test //... -m release
+./buck2 test //math:math-unit -m release -m unit_tests
+```
+
+The shared build file loads `@rules_mtest//:defs.bzl` through a normal
+dependency. The C++ runtime belongs to `dev_deps`. When another workspace
+imports the library, it needs only the rule package. Debug enables inline
+tests by default. Release and fastbuild run the public smoke test alone.
+Append `-m unit_tests` or `-m no_unit_tests` to override the preset.
 
 ## Update a generated project
 

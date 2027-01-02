@@ -1,0 +1,11 @@
+{% if inline_tests -%}
+load("@rules_mtest//:defs.bzl", "mtest_module")
+
+mtest_module(
+    name = "math",
+    srcs = ["math.cppm", "square.cc"],
+    visibility = ["PUBLIC"],
+)
+{% else -%}
+{% include "math/BUCK" -%}
+{% endif -%}

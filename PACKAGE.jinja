@@ -1,0 +1,18 @@
+{% if inline_tests -%}
+load("//buck:config.bzl", "cpp_config")
+load("//buck:sdk.bzl", "SDK")
+
+cpp_config(
+    defaults = ["debug"],
+    targets = SDK.get("targets", {}),
+    aliases = {
+        "debug": ["debug", "toolchains//config:unit_tests[on]"],
+        "release": ["release", "toolchains//config:unit_tests[off]"],
+        "fastbuild": ["fastbuild", "toolchains//config:unit_tests[off]"],
+        "unit_tests": ["toolchains//config:unit_tests[on]"],
+        "no_unit_tests": ["toolchains//config:unit_tests[off]"],
+    },
+)
+{% else -%}
+{% include "PACKAGE" -%}
+{% endif -%}
