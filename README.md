@@ -5,7 +5,7 @@ Clone it to try the example, or use Copier to create a project with its own
 [Buckmod](https://github.com/buckmod/buckmod) name and lock. Each project
 includes two DotSlash launchers.
 
-- [`./buck2`](buck2) pins [Buck2 2026-12-15.2](https://github.com/buckmod/buck2/releases/tag/2026-12-15.2)
+- [`./buck2`](buck2) pins [Buck2 2027-01-01.1](https://github.com/buckmod/buck2/releases/tag/2027-01-01.1)
   with Prelude, C++ module rules and the resolver.
 - [`./buckmod`](buckmod) pins [Buckmod CLI v0.2.0](https://github.com/buckmod/buckmod/releases/tag/v0.2.0)
   for registry access, dependency edits and version unification.
